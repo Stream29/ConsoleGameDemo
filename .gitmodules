@@ -4,3 +4,6 @@
 [submodule "reference/koog"]
 	path = reference/koog
 	url = https://github.com/JetBrains/koog.git
+[submodule "reference/ktor"]
+	path = reference/ktor
+	url = https://github.com/ktorio/ktor.git
