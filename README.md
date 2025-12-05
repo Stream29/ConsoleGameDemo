@@ -24,6 +24,12 @@
    ./gradlew :client:run --args="http://localhost:8080 昵称 MY-SEED"
    ```
 
+## 打包可执行 Jar（Shadow）
+- 服务器：`./gradlew :server:shadowJar` 生成 `server/build/libs/server-all.jar`  
+  运行：`java -jar server/build/libs/server-all.jar 8080 MY-SEED`
+- 客户端：`./gradlew :client:shadowJar` 生成 `client/build/libs/client-all.jar`  
+  运行：`java -jar client/build/libs/client-all.jar http://localhost:8080 昵称 MY-SEED`
+
 ## 客户端指令
 - `look` 观察当前地块
 - `move n|s|e|w` 环绕移动

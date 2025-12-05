@@ -26,7 +26,7 @@ import io.github.stream29.shared.protocol.JoinResponse
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
 
-fun startTui(api: GameApi, playerName: String, seed: String?) = runMosaicBlocking(NonInteractivePolicy.AssumeAndIgnore) {
+fun startTui(api: GameApi, playerName: String, seed: String?) = runMosaicBlocking {
     var uiState by remember { mutableStateOf(TuiState(status = "连接中...")) }
     var input by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()

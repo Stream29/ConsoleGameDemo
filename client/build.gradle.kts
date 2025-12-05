@@ -2,6 +2,7 @@ plugins {
     id("buildsrc.convention.kotlin-jvm")
     alias(libs.plugins.kotlinPluginSerialization)
     alias(libs.plugins.kotlinPluginCompose)
+    alias(libs.plugins.shadow)
     application
 }
 
@@ -20,4 +21,9 @@ dependencies {
 
 application {
     mainClass = "io.github.stream29.client.ClientMainKt"
+}
+
+tasks.shadowJar {
+    archiveClassifier.set("all")
+    mergeServiceFiles()
 }

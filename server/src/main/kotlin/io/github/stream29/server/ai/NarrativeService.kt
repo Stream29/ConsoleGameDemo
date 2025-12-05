@@ -1,7 +1,9 @@
 package io.github.stream29.server.ai
 
 import ai.koog.agents.core.agent.AIAgent
+import ai.koog.prompt.executor.clients.google.GoogleModels
 import ai.koog.prompt.executor.clients.openai.OpenAIModels
+import ai.koog.prompt.executor.llms.all.simpleGoogleAIExecutor
 import ai.koog.prompt.executor.llms.all.simpleOpenAIExecutor
 import java.io.Closeable
 
@@ -31,12 +33,11 @@ class NarrativeService private constructor(
 
     companion object {
         fun fromEnv(): NarrativeService {
-            val apiKey = System.getenv("OPENAI_API_KEY")
-            if (apiKey.isNullOrBlank()) return NarrativeService(null, null)
-            val executor = simpleOpenAIExecutor(apiKey)
+            val apiKey = System.getenv("GEMINI_API_KEY") ?: error("GEMINI_API_KEY is not set")
+            val executor = simpleGoogleAIExecutor(apiKey)
             val agent = AIAgent(
                 promptExecutor = executor,
-                llmModel = OpenAIModels.Chat.GPT4o,
+                llmModel = GoogleModels.Gemini2_5Flash,
                 systemPrompt = "你是科幻殖民地的旁白，用中文简短描述事件，风格克制，每次一句话。",
                 maxIterations = 4
             )
