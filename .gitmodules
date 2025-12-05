@@ -1,0 +1,3 @@
+[submodule "reference/mosaic"]
+	path = reference/mosaic
+	url = https://github.com/JakeWharton/mosaic.git
