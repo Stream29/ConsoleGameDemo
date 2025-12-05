@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
 
 fun startTui(socket: GameSocket, playerName: String, seed: String?) = runMosaicBlocking(
-    onNonInteractive = NonInteractivePolicy.Ignore
+    onNonInteractive = NonInteractivePolicy.Throw
 ) {
     var uiState by remember { mutableStateOf(TuiState(status = "连接中...")) }
     var input by remember { mutableStateOf("") }

@@ -1,5 +1,12 @@
 # ConsoleGame
 
+## Stream's words
+
+You need to start the server first. It's simple.
+
+You cannot run the client directly in IDEA because it requires a full PTY support.
+Running the shadowed jar is required.
+
 纯文字、多人联机的小型殖民地沙盒原型。技术栈：Kotlin 2.2.20、Ktor 3.3.3（server/client）、Mosaic TUI、可选 Koog AI 旁白。
 
 ## 模块
