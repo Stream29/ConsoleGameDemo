@@ -12,6 +12,7 @@ dependencies {
     implementation(libs.ktorClientCore)
     implementation(libs.ktorClientCio)
     implementation(libs.ktorClientContentNegotiation)
+    implementation(libs.ktorClientWebsockets)
     implementation(libs.ktorSerializationKotlinxJson)
     implementation(libs.kotlinxCoroutines)
     implementation(libs.mosaicRuntime)

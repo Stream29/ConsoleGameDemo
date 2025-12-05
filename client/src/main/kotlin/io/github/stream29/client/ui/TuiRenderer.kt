@@ -14,31 +14,46 @@ import com.jakewharton.mosaic.layout.onKeyEvent
 import com.jakewharton.mosaic.layout.padding
 import com.jakewharton.mosaic.modifier.Modifier
 import com.jakewharton.mosaic.runMosaicBlocking
-import com.jakewharton.mosaic.runMosaicMain
 import com.jakewharton.mosaic.ui.Column
 import com.jakewharton.mosaic.ui.Spacer
 import com.jakewharton.mosaic.ui.Text
-import io.github.stream29.client.GameApi
+import io.github.stream29.client.GameSocket
 import io.github.stream29.shared.model.GameConfig
 import io.github.stream29.shared.model.MapSnapshot
 import io.github.stream29.shared.protocol.ActionResponse
 import io.github.stream29.shared.protocol.JoinResponse
+import io.github.stream29.shared.protocol.ServerEvent
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
 
-fun startTui(api: GameApi, playerName: String, seed: String?) = runMosaicBlocking {
+fun startTui(socket: GameSocket, playerName: String, seed: String?) = runMosaicBlocking(
+    onNonInteractive = NonInteractivePolicy.Ignore
+) {
     var uiState by remember { mutableStateOf(TuiState(status = "连接中...")) }
     var input by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
-
     LaunchedEffect(Unit) {
         try {
-            val joined = api.join(playerName, seed)
-            uiState = joined.toState("联机成功")
+            socket.connect(playerName, seed) { event ->
+                when (event) {
+                    is ServerEvent.Joined -> uiState = event.payload.toState("联机成功")
+                    is ServerEvent.ActionResult -> uiState = event.payload.toState(uiState)
+                    is ServerEvent.State -> uiState = uiState.copy(
+                        player = event.payload.player,
+                        map = event.payload.map,
+                        tileInfo = event.payload.tileInfo,
+                        status = "回合 ${event.payload.player.turn}"
+                    )
+                    is ServerEvent.Info -> uiState = uiState.copy(status = event.message)
+                    is ServerEvent.Error -> uiState = uiState.copy(status = "错误: ${event.message}")
+                }
+            }
         } catch (e: Exception) {
             uiState = uiState.copy(status = "加入失败: ${e.message}")
         }
     }
+    LaunchedEffect("keep-alive") { awaitCancellation() }
 
     Column(
         modifier = Modifier
@@ -51,7 +66,7 @@ fun startTui(api: GameApi, playerName: String, seed: String?) = runMosaicBlockin
                             exitProcess(0)
                         }
                         if (trimmed.isNotEmpty()) {
-                            scope.launch { sendCommand(api, trimmed, uiState) { uiState = it } }
+                            scope.launch { sendCommand(socket, trimmed, uiState) { uiState = it } }
                             input = ""
                         }
                         true
@@ -84,14 +99,13 @@ fun startTui(api: GameApi, playerName: String, seed: String?) = runMosaicBlockin
     }
 }
 
-private suspend fun sendCommand(api: GameApi, raw: String, state: TuiState, setState: (TuiState) -> Unit) {
-    val token = state.token ?: return
+private suspend fun sendCommand(socket: GameSocket, raw: String, state: TuiState, setState: (TuiState) -> Unit) {
+    if (state.token == null) return
     val parts = raw.split(" ", limit = 2)
     val command = parts[0]
     val argument = parts.getOrNull(1)
     try {
-        val res = api.action(token, command, argument)
-        setState(res.toState(state))
+        socket.sendAction(command, argument)
     } catch (e: Exception) {
         setState(state.copy(status = "请求失败: ${e.message}"))
     }

@@ -8,7 +8,7 @@ fun main(args: Array<String>) {
     val url = args.getOrNull(0) ?: DEFAULT_URL
     val name = args.getOrNull(1) ?: "旅人"
     val seed = args.getOrNull(2)
-    GameApi(url).use { api ->
-        startTui(api, name, seed)
+    GameSocket(url).use { socket ->
+        startTui(socket, name, seed)
     }
 }

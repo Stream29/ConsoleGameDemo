@@ -10,6 +10,7 @@ dependencies {
     implementation(libs.ktorServerCore)
     implementation(libs.ktorServerNetty)
     implementation(libs.ktorServerContentNegotiation)
+    implementation(libs.ktorServerWebsockets)
     implementation(libs.ktorSerializationKotlinxJson)
     implementation(libs.koogAgents)
     implementation(libs.koogPromptLlms)
