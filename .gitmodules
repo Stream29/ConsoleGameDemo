@@ -1,3 +1,6 @@
 [submodule "reference/mosaic"]
 	path = reference/mosaic
 	url = https://github.com/JakeWharton/mosaic.git
+[submodule "reference/koog"]
+	path = reference/koog
+	url = https://github.com/JetBrains/koog.git
