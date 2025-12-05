@@ -1,23 +1,36 @@
 # ConsoleGame
 
-This project uses [Gradle](https://gradle.org/).
-To build and run the application, use the *Gradle* tool window by clicking the Gradle icon in the right-hand toolbar,
-or run it directly from the terminal:
+纯文字、多人联机的小型殖民地沙盒原型。技术栈：Kotlin 2.2.20、Ktor 3.3.3（server/client）、Mosaic TUI、可选 Koog AI 旁白。
 
-* Run `./gradlew run` to build and run the application.
-* Run `./gradlew build` to only build the application.
-* Run `./gradlew check` to run all checks, including tests.
-* Run `./gradlew clean` to clean all build outputs.
+## 模块
+- `shared`: 协议与模型
+- `server`: Ktor Netty 服务端（REST `/join` `/state` `/action`）
+- `client`: Ktor + Mosaic 终端客户端
 
-Note the usage of the Gradle Wrapper (`./gradlew`).
-This is the suggested way to use Gradle in production projects.
+## 快速开始
+1) 构建  
+   ```bash
+   ./gradlew build
+   ```
 
-[Learn more about the Gradle Wrapper](https://docs.gradle.org/current/userguide/gradle_wrapper.html).
+2) 启动服务器（端口/seed 可选）  
+   ```bash
+   ./gradlew :server:run --args="8080 MY-SEED"
+   ```
+   环境变量 `OPENAI_API_KEY` 存在时，Koog 会生成一句中文旁白；缺省则静默。
 
-[Learn more about Gradle tasks](https://docs.gradle.org/current/userguide/command_line_interface.html#common_tasks).
+3) 启动客户端（服务器地址、昵称、seed 可选）  
+   ```bash
+   ./gradlew :client:run --args="http://localhost:8080 昵称 MY-SEED"
+   ```
 
-This project follows the suggested multi-module setup and consists of the `app` and `utils` subprojects.
-The shared build logic was extracted to a convention plugin located in `buildSrc`.
+## 客户端指令
+- `look` 观察当前地块
+- `move n|s|e|w` 环绕移动
+- `gather` 采集资源（有风险）
+- `rest` 休息回血（吃掉 1 口粮否则微弱恢复）
+- `raid` 小型遭遇战
+- `help` 查看帮助
+- `quit` / `exit` 退出客户端
 
-This project uses a version catalog (see `gradle/libs.versions.toml`) to declare and version dependencies
-and both a build cache and a configuration cache (see `gradle.properties`).
+界面显示：玩家状态、ASCII 地图（P=自己，p=其他玩家）、日志与地块描述。
